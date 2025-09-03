@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bestie's Pro Quiz — Maths • Science • Social</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent:#6c63ff;
+      --accent-2:#ff7a59;
+      --bg-soft:#f6f8ff;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg-soft);color:#0b1220;-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+
+    /* Landing */
+    .landing{
+      height:100vh;display:flex;align-items:center;justify-content:center;
+      background:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1950&q=80') center/cover no-repeat;position:relative;text-align:center;color:white;
+    }
+    .landing::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,38,0.45),rgba(6,16,38,0.25))}
+    .hero{position:relative;z-index:2;max-width:940px;padding:40px}
+    .logo{display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#9f7aea);font-weight:700;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,0.25)}
+    .hero h1{font-size:40px;margin:18px 0}
+    .hero p{font-size:18px;opacity:0.95;margin-bottom:22px}
+
+    .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+    .btn{padding:12px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--accent);color:white}
+    .btn.secondary{background:transparent;border:2px solid rgba(255,255,255,0.18);color:white}
+
+    /* App */
+    .app{display:none;min-height:100vh;background:linear-gradient(180deg,#f7f9ff,#ffffff)}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:rgba(255,255,255,0.95);box-shadow:0 8px 30px rgba(11,22,39,0.06);position:sticky;top:0;z-index:50}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand h2{margin:0;font-size:18px}
+    .tabs{display:flex;gap:8px}
+    .tab{background:transparent;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+    .tab.active{background:linear-gradient(90deg,var(--accent),#9f7aea);color:white;box-shadow:0 8px 20px rgba(108,99,255,0.08)}
+
+    .container{max-width:1100px;margin:28px auto;padding:18px}
+    .panel{display:grid;grid-template-columns:360px 1fr;gap:20px}
+    @media(max-width:960px){.panel{grid-template-columns:1fr;padding:0 12px}}
+
+    /* sidebar */
+    .card{background:white;border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(12,24,50,0.06)}
+    .sidebar h3{margin:0 0 10px}
+    .category-list{display:flex;flex-direction:column;gap:8px}
+    .category-btn{padding:10px;border-radius:8px;border:1px solid #f0f2fb;background:transparent;cursor:pointer;text-align:left}
+    .category-btn.sel{background:linear-gradient(90deg,#fff,#f3f6ff);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+
+    label[for="qType"]{display:block;margin-top:12px;font-weight:600}
+
+    /* Quiz area */
+    .quiz-wrap{display:flex;flex-direction:column;gap:12px}
+    .status{display:flex;align-items:center;gap:10px}
+    .progresswrap{flex:1;background:#eef2ff;border-radius:8px;height:12px;overflow:hidden}
+    .progress{height:100%;background:linear-gradient(90deg,var(--accent),#9f7aea);width:0%}
+    .timer{font-weight:600;color:var(--muted)}
+
+    .question-card{background:white;padding:18px;border-radius:12px;box-shadow:0 8px 20px rgba(12,24,50,0.05)}
+    .q-title{font-weight:700;margin-bottom:8px}
+    .options{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    .opt{padding:10px 12px;border-radius:8px;border:1px solid #e6e9f2;background:transparent;cursor:pointer;display:flex;align-items:center;gap:10px}
+    .opt:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(12,24,50,0.06)}
+    .opt.selected{background:linear-gradient(90deg,#fff,#f3f6ff);border-color:var(--accent)}
+    .fill-input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9f2;font-size:16px}
+
+    .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+    .btn.ghost{background:transparent;border:1px solid #e6e9f2;color:var(--muted);padding:8px 12px}
+    .btn.next{background:var(--accent-2);color:white}
+
+    /* result */
+    .result-card{display:none;padding:20px;text-align:center}
+    .score{font-size:44px;font-weight:800;color:var(--accent);margin:12px 0}
+    .subtext{color:var(--muted)}
+
+    /* confetti canvas */
+    #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+
+  </style>
+</head>
+<body>
+
+  <!-- LANDING -->
+  <section class="landing" id="landing">
+    <div class="hero">
+      <div class="logo">BQ</div>
+      <h1>Bestie's Super Quiz</h1>
+      <p class="lead">Sharpen your mind — quick rounds of Maths, Science & Social. Celebrate every win!</p>
+      <div class="cta">
+        <button class="btn primary" id="startBtn">🚀 Start Quiz</button>
+        <button class="btn secondary" id="howBtn">How it works</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section class="app" id="app">
+    <canvas id="confetti"></canvas>
+
+    <nav>
+      <div class="brand">
+        <h2>Bestie's Quiz</h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Categories">
+        <button class="tab active" data-cat="all">All</button>
+        <button class="tab" data-cat="maths">Maths</button>
+        <button class="tab" data-cat="science">Science</button>
+        <button class="tab" data-cat="social">Social</button>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="panel">
+        <!-- LEFT: Sidebar -->
+        <aside class="card sidebar" aria-label="Controls">
+          <h3>Settings & Controls</h3>
+
+          <div style="margin-top:8px">
+            <label for="qType"><strong>Question Type</strong></label>
+            <select id="qType" style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9f2;margin-top:8px">
+              <option value="mixed">Mixed</option>
+              <option value="mcq">Multiple Choice</option>
+              <option value="fill">Fill in the Blank</option>
+            </select>
+          </div>
+
+          <div style="margin-top:14px">
+            <label style="font-weight:600">Session Size</label>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">Each session will pick up to 5 questions from the selected category/type.</div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:8px">
+            <button id="newSession" class="btn primary">New Session</button>
+            <button id="showAnswers" class="btn ghost">Show Answers</button>
+          </div>
+
+          <hr style="margin:16px 0">
+
+          <h3 style="margin-bottom:8px">Categories</h3>
+          <div class="category-list" id="categoryList">
+            <button class="category-btn sel" data-cat="all">All</button>
+            <button class="category-btn" data-cat="maths">Maths</button>
+            <button class="category-btn" data-cat="science">Science</button>
+            <button class="category-btn" data-cat="social">Social</button>
+          </div>
+        </aside>
+
+        <!-- RIGHT: Quiz -->
+        <main>
+          <div class="quiz-wrap">
+            <div class="card question-card" aria-live="polite">
+              <div class="status">
+                <div class="progresswrap" aria-hidden>
+                  <div class="progress" id="progressBar"></div>
+                </div>
+                <div class="timer" id="timerBox">30s</div>
+              </div>
+
+              <div id="questionArea" style="margin-top:14px">
+                <!-- question injected here -->
+              </div>
+
+              <div class="actions">
+                <button id="prevBtn" class="btn ghost">◀ Previous</button>
+                <button id="nextBtn" class="btn next">Next ▶</button>
+                <button id="submitBtn" class="btn primary" style="display:none">Submit Quiz ✅</button>
+              </div>
+            </div>
+
+            <div class="card result-card" id="resultCard">
+              <h3 id="resultTitle">Congratulations!</h3>
+              <div class="score" id="scoreValue">0 / 0</div>
+              <div class="subtext" id="scoreText">You did great — keep learning!</div>
+              <div style="margin-top:12px;display:flex;gap:10px;justify-content:center">
+                <button id="restartBtn" class="btn primary">Play Again</button>
+                <button id="homeBtn" class="btn ghost">Home</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+<script>
+/* ========== QUESTIONS (5 per category) ========== */
+const ALL_QUESTIONS = [
+  // MATHS (5)
+  {id: 'm1', cat:'maths', type:'mcq', q:'What is 7 × 6?', options:['42','36','48','40'], ans:'42'},
+  {id: 'm2', cat:'maths', type:'mcq', q:'What is 9^2 ?', options:['81','72','91','69'], ans:'81'},
+  {id: 'm3', cat:'maths', type:'fill', q:'Fill: 1/2 + 1/3 = ___ (as fraction)', ans:'5/6'},
+  {id: 'm4', cat:'maths', type:'mcq', q:'What is the perimeter of a square with side 5?', options:['20','10','25','15'], ans:'20'},
+  {id: 'm5', cat:'maths', type:'fill', q:'Fill: The next prime after 7 is ___.', ans:'11'},
+
+  // SCIENCE (5)
+  {id: 's1', cat:'science', type:'mcq', q:'Which planet is known as the Red Planet?', options:['Mars','Jupiter','Venus','Saturn'], ans:'Mars'},
+  {id: 's2', cat:'science', type:'fill', q:'Fill: Water boils at ___ °C at sea level.', ans:'100'},
+  {id: 's3', cat:'science', type:'mcq', q:'Which gas do we breathe in for life?', options:['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'], ans:'Oxygen'},
+  {id: 's4', cat:'science', type:'mcq', q:'What is H2O commonly called?', options:['Water','Salt','Sugar','Oxygen'], ans:'Water'},
+  {id: 's5', cat:'science', type:'fill', q:'Fill: The center of an atom is called ___.', ans:'nucleus'},
+
+  // SOCIAL (5)
+  {id: 'so1', cat:'social', type:'mcq', q:'Which continent is India part of?', options:['Asia','Europe','Africa','Australia'], ans:'Asia'},
+  {id: 'so2', cat:'social', type:'fill', q:'Fill: Capital city of Japan is ___.', ans:'Tokyo'},
+  {id: 'so3', cat:'social', type:'mcq', q:'Who is known as the Father of our Nation (India)?', options:['Mahatma Gandhi','Nehru','Subhash Chandra Bose','Bhagat Singh'], ans:'Mahatma Gandhi'},
+  {id: 'so4', cat:'social', type:'mcq', q:'Which river is the longest in the world?', options:['Nile','Amazon','Ganges','Yangtze'], ans:'Nile'},
+  {id: 'so5', cat:'social', type:'fill', q:'Fill: The United Nations was founded in the year ___.', ans:'1945'}
+];
+
+/* ========== STATE ========== */
+let activeCategory = 'all';
+let qTypeFilter = 'mixed';
+let sessionQuestions = []; // current session pool (max 5)
+let currentIndex = 0;
+let answers = {}; // id -> {value, correct}
+const TIME_PER_Q = 30; // seconds
+let timer = null;
+let timeLeft = TIME_PER_Q;
+
+/* ========== DOM ========== */
+const startBtn = document.getElementById('startBtn');
+const howBtn = document.getElementById('howBtn');
+const landing = document.getElementById('landing');
+const app = document.getElementById('app');
+const tabs = document.querySelectorAll('.tab');
+const categoryBtns = document.querySelectorAll('.category-btn');
+const qTypeEl = document.getElementById('qType');
+const newSessionBtn = document.getElementById('newSession');
+const showAnswersBtn = document.getElementById('showAnswers');
+
+const questionArea = document.getElementById('questionArea');
+const progressBar = document.getElementById('progressBar');
+const timerBox = document.getElementById('timerBox');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const submitBtn = document.getElementById('submitBtn');
+
+const resultCard = document.getElementById('resultCard');
+const scoreValue = document.getElementById('scoreValue');
+const scoreText = document.getElementById('scoreText');
+const restartBtn = document.getElementById('restartBtn');
+const homeBtn = document.getElementById('homeBtn');
+
+const confettiCanvas = document.getElementById('confetti');
+const ctx = confettiCanvas.getContext('2d');
+
+/* ========== UTILITIES ========== */
+function shuffle(arr){ return arr.slice().sort(()=>Math.random()-0.5); }
+function pickSessionQuestions(){
+  // filter by category & type, then pick up to 5
+  let list = ALL_QUESTIONS.filter(q => activeCategory === 'all' ? true : q.cat === activeCategory);
+  if(qTypeFilter === 'mcq') list = list.filter(q => q.type === 'mcq');
+  if(qTypeFilter === 'fill') list = list.filter(q => q.type === 'fill');
+  list = shuffle(list).slice(0,5);
+  return list;
+}
+function resetState(){
+  sessionQuestions = pickSessionQuestions();
+  currentIndex = 0;
+  answers = {};
+  timeLeft = TIME_PER_Q;
+  updateProgress();
+  resultCard.style.display = 'none';
+  document.getElementById('questionArea').scrollIntoView({behavior:'smooth'});
+}
+
+/* ========== RENDER & NAV ========= */
+function renderQuestion(){
+  const q = sessionQuestions[currentIndex];
+  if(!q){ questionArea.innerHTML = '<div style="padding:12px;color:var(--muted)">No questions for this selection. Try changing category/type.</div>'; return; }
+
+  // progress
+  updateProgress();
+
+  // build HTML
+  let html = `<div class="q-title">${currentIndex+1}. ${q.q}</div>`;
+  if(q.type === 'mcq'){
+    html += '<div class="options">';
+    q.options.forEach(opt=>{
+      const sel = answers[q.id] && answers[q.id].value === opt ? 'selected' : '';
+      html += `<div class="opt ${sel}" data-val="${opt}"><input type="radio" name="ans" value="${opt}" ${sel? 'checked':''} style="margin-right:10px">${opt}</div>`;
+    });
+    html += '</div>';
+  } else {
+    const val = answers[q.id] ? answers[q.id].value : '';
+    html += `<div style="margin-top:10px"><input id="fillInp" class="fill-input" placeholder="Type your answer..." value="${val}"></div>`;
+  }
+  questionArea.innerHTML = html;
+
+  // attach handlers
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.onclick = ()=>{
+      document.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      const val = el.dataset.val;
+      answers[q.id] = {value: val, correct: String(val).trim().toLowerCase() === String(q.ans).trim().toLowerCase()};
+    };
+  });
+  if(q.type === 'fill'){
+    const inp = document.getElementById('fillInp');
+    inp.oninput = ()=> {
+      const v = inp.value.trim();
+      answers[q.id] = {value: v, correct: String(v).toLowerCase() === String(q.ans).toLowerCase()};
+    };
+  }
+
+  // buttons visibility
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.style.display = currentIndex < sessionQuestions.length - 1 ? 'inline-block' : 'none';
+  submitBtn.style.display = currentIndex === sessionQuestions.length - 1 ? 'inline-block' : 'none';
+
+  // reset & start timer
+  resetTimer();
+  startTimer();
+}
+
+function updateProgress(){
+  const pct = sessionQuestions.length ? Math.round(((currentIndex)/sessionQuestions.length)*100) : 0;
+  progressBar.style.width = `${pct}%`;
+  // timerBox updated by timer function
+}
+
+/* ========== NAVIGATION ========== */
+function gotoQuestion(i){
+  if(i < 0 || i >= sessionQuestions.length) return;
+  currentIndex = i;
+  renderQuestion();
+}
+
+/* ========== TIMER ========== */
+function startTimer(){
+  stopTimer();
+  timeLeft = TIME_PER_Q;
+  timerBox.textContent = `${timeLeft}s`;
+  timer = setInterval(()=>{
+    timeLeft--;
+    timerBox.textContent = `${timeLeft}s`;
+    if(timeLeft <= 0){
+      // auto move to next
+      stopTimer();
+      // ensure answer saved as empty if not answered
+      const q = sessionQuestions[currentIndex];
+      if(!answers[q.id]) answers[q.id] = {value:'', correct:false};
+      // move
+      if(currentIndex < sessionQuestions.length - 1){
+        currentIndex++;
+        renderQuestion();
+      } else {
+        // submit
+        submitQuiz();
+      }
+    }
+  },1000);
+}
+function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+function resetTimer(){ stopTimer(); }
+
+/* ========== ACTIONS ========== */
+function next(){
+  // if not answered, still allow next but save empty
+  const q = sessionQuestions[currentIndex];
+  if(!answers[q.id]) answers[q.id] = {value:'', correct:false};
+  if(currentIndex < sessionQuestions.length - 1){
+    currentIndex++;
+    renderQuestion();
+  }
+}
+function prev(){
+  if(currentIndex > 0){ currentIndex--; renderQuestion(); }
+}
+function submitQuiz(){
+  stopTimer();
+  // compute score
+  const total = sessionQuestions.length;
+  let correct = 0;
+  sessionQuestions.forEach(q => { if(answers[q.id] && answers[q.id].correct) correct++; });
+  // show results
+  document.getElementById('scoreValue').textContent = `${correct} / ${total}`;
+  const pct = total ? Math.round((correct/total)*100) : 0;
+  if(pct === 100) { document.getElementById('resultTitle').textContent = 'Perfect! You nailed it! 🎉'; document.getElementById('scoreText').textContent = 'Outstanding work!'; }
+  else if(pct >= 70) { document.getElementById('resultTitle').textContent = 'Great job! 🎊'; document.getElementById('scoreText').textContent = 'Well done — keep practicing!'; }
+  else { document.getElementById('resultTitle').textContent = 'Nice Try! 💪'; document.getElementById('scoreText').textContent = 'Practice makes perfect — try again!'; }
+
+  // show result card and confetti
+  resultCard.style.display = 'block';
+  document.getElementById('questionArea').innerHTML = '';
+  progressBar.style.width = '100%';
+  launchConfetti();
+  showCrackers();
+}
+
+/* ========== CONFETTI + CRACKERS ========== */
+function launchConfetti(){
+  confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+  const parts = [];
+  const colors = ['#ff5252','#ffb74d','#4dd0e1','#81c784','#9575cd','#ffee58'];
+  for(let i=0;i<200;i++){
+    parts.push({x:Math.random()*confettiCanvas.width, y:Math.random()*-confettiCanvas.height, vx:(Math.random()-0.5)*6, vy:Math.random()*3+2, r:3+Math.random()*6, c:colors[Math.floor(Math.random()*colors.length)], rot:Math.random()*360, vr:(Math.random()-0.5)*0.2});
+  }
+  let start=null, duration=2200;
+  function frame(ts){
+    if(!start) start=ts;
+    const elapsed = ts - start;
+    ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    parts.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.vy += 0.02;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6); ctx.restore();
+    });
+    if(elapsed < duration) requestAnimationFrame(frame); else ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  }
+  requestAnimationFrame(frame);
+}
+function showCrackers(){
+  for(let i=0;i<6;i++){
+    const el = document.createElement('div');
+    el.textContent = '🎆'; el.style.position='fixed'; el.style.left = (10 + Math.random()*70)+'%'; el.style.top = (20 + Math.random()*60)+'%';
+    el.style.fontSize = (28 + Math.random()*40) + 'px'; el.style.opacity = '0'; el.style.transition = 'all 900ms ease';
+    document.body.appendChild(el);
+    requestAnimationFrame(()=>{ el.style.transform = 'translateY(-30px) scale(1.2)'; el.style.opacity='1'; });
+    setTimeout(()=>{ el.style.opacity='0'; el.remove(); }, 1200 + Math.random()*800);
+  }
+}
+
+/* ========== BINDINGS ========== */
+startBtn.addEventListener('click', ()=>{
+  landing.style.display='none'; document.getElementById('app').style.display='block';
+  resetState(); renderQuestion();
+});
+howBtn.addEventListener('click', ()=> alert('Answer questions within 30s each. Use New Session to pick new 5 questions. Submit at the end to see score.'));
+
+tabs.forEach(t => {
+  t.addEventListener('click', ()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    activeCategory = t.dataset.cat;
+    // sync left category buttons
+    categoryBtns.forEach(b => b.classList.toggle('sel', b.dataset.cat === activeCategory));
+    resetState(); renderQuestion();
+  });
+});
+categoryBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    categoryBtns.forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    activeCategory = btn.dataset.cat;
+    // sync top tabs
+    tabs.forEach(x=> x.classList.toggle('active', x.dataset.cat === activeCategory));
+    resetState(); renderQuestion();
+  });
+});
+qTypeEl.addEventListener('change', ()=> { qTypeFilter = qTypeEl.value; resetState(); renderQuestion(); });
+newSessionBtn.addEventListener('click', ()=> { resetState(); renderQuestion(); });
+showAnswersBtn.addEventListener('click', ()=> {
+  if(sessionQuestions.length === 0) return alert('No session active');
+  let txt = 'Answers:\\n\\n';
+  sessionQuestions.forEach((q,i)=> txt += `${i+1}. ${q.q}\\n   Answer: ${q.ans}\\n\\n`);
+  alert(txt);
+});
+
+prevBtn.addEventListener('click', ()=> { if(currentIndex>0){ currentIndex--; renderQuestion(); }});
+nextBtn.addEventListener('click', ()=> { next(); });
+submitBtn.addEventListener('click', ()=> { submitQuiz(); });
+
+restartBtn.addEventListener('click', ()=> { resetState(); renderQuestion(); resultCard.style.display='none'; });
+homeBtn.addEventListener('click', ()=> { document.getElementById('app').style.display='none'; landing.style.display='block'; stopTimer(); });
+
+/* helper next */
+function next(){ // save empty if not answered
+  const q = sessionQuestions[currentIndex];
+  if(!answers[q.id]) answers[q.id] = {value:'', correct:false};
+  if(currentIndex < sessionQuestions.length - 1){ currentIndex++; renderQuestion(); }
+  else submitQuiz();
+}
+
+/* init */
+resetState(); // prepares sessionQuestions but landing visible
+window.addEventListener('resize', ()=> { confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; });
+
+</script>
+</body>
+</html>
+
+
